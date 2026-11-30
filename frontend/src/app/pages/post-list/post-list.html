@@ -1,1 +1,6 @@
-<p>post-list works!</p>
+<h1>post-list works!</h1>
+<p>Posts:</p>
+@for (post of posts(); track post.id) {
+  <h2>{{ post.title }}</h2>
+  <p>{{ post.createdAt }}</p>
+}
