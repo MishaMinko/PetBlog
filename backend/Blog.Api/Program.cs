@@ -9,12 +9,17 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddDbContext<BlogDbContext>(o => o.UseSqlite("Data Source=blog.db"));
 
 builder.Services.AddSwaggerGen();
-
+//Cors for backend + frontend connection
+string[] allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? Array.Empty<string>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AngularDev", policy =>
     {
-        policy.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod();
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
     });
 });
 
