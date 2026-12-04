@@ -12,4 +12,8 @@ export class PostService {
     getAll(): Observable<Post[]> {
         return this.http.get<Post[]>(this.apiUrl);
     }
+
+    getById(id: number): Observable<Post> {
+        return this.http.get<Post>(`${this.apiUrl}/${id}`);
+    }
 }

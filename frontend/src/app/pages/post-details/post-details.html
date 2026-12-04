@@ -1,0 +1,9 @@
+<p>post-details works!</p>
+@if (post(); as p) {
+  <h1>{{ p.title }}</h1>
+  <p>{{ p.createdAt | date:'M/d/y, h:mm a z' }}</p>
+  <p>{{ p.content }}</p>
+}
+@else {
+    <h2>Post was not found!</h2>
+}
