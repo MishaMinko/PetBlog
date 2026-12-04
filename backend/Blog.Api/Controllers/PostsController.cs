@@ -1,5 +1,6 @@
 ﻿using Blog.Api.Data;
 using Blog.Api.Models;
+using Blog.Api.Dtos;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -38,16 +39,17 @@ namespace Blog.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult> Update(int id, Post updated)
+        public async Task<ActionResult> Update(int id, UpdatePostDto dto)
         {
             Post? post = await _db.Posts.FindAsync(id);
 
             if (post == null)
                 return NotFound();
 
-            post.Title = updated.Title;
-            post.Content = updated.Content;
+            post.Title = dto.Title;
+            post.Content = dto.Content;
             post.UpdatedAt = DateTime.UtcNow;
+
             await _db.SaveChangesAsync();
             return NoContent();
         }
