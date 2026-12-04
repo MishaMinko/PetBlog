@@ -30,16 +30,23 @@ namespace Blog.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> Create(Post post)
+        public async Task<ActionResult> Create(PostInputDto dto)
         {
-            post.CreatedAt = DateTime.UtcNow;
+            Post post = new Post
+            {
+                Title = dto.Title,
+                Content = dto.Content,
+                CreatedAt = DateTime.UtcNow
+            };
+
             _db.Posts.Add(post);
             await _db.SaveChangesAsync();
+
             return CreatedAtAction(nameof(GetById), new { id = post.Id }, post);
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult> Update(int id, UpdatePostDto dto)
+        public async Task<ActionResult> Update(int id, PostInputDto dto)
         {
             Post? post = await _db.Posts.FindAsync(id);
 
