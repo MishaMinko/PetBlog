@@ -1,8 +1,8 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { Post } from '../../models/post';
-import { PostService } from '../../services/post';
+import { Component, inject, input, numberAttribute } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
+import { catchError, of, switchMap } from 'rxjs';
+import { PostService } from '../../services/post';
 
 @Component({
   imports: [DatePipe],
@@ -10,14 +10,19 @@ import { DatePipe } from '@angular/common';
   styleUrl: './post-details.css',
   templateUrl: './post-details.html',
 })
-export class PostDetails implements OnInit {
-  private route = inject(ActivatedRoute);
+export class PostDetails {
   private postService = inject(PostService);
 
-  post = signal<Post | null>(null);
-
-  ngOnInit() {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.postService.getById(id).subscribe(data => this.post.set(data));
-  }
+  id = input.required({ transform: numberAttribute });
+  
+  post = toSignal(
+    toObservable(this.id).pipe(
+      switchMap(id => 
+        this.postService.getById(id).pipe(
+          catchError(() => of(null))
+        )
+      )
+    ),
+    { initialValue: null }
+  );
 }
