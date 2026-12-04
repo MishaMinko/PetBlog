@@ -1,5 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { Post } from '../../models/post';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { PostService } from '../../services/post';
 
 @Component({
@@ -8,11 +8,7 @@ import { PostService } from '../../services/post';
   styleUrl: './post-list.css',
   templateUrl: './post-list.html',
 })
-export class PostList implements OnInit {
+export class PostList {
   private postService = inject(PostService);
-  posts = signal<Post[]>([]);
-
-  ngOnInit() {
-    this.postService.getAll().subscribe(data => this.posts.set(data));
-  }
+  posts = toSignal(this.postService.getAll(), { initialValue: [] });
 }
