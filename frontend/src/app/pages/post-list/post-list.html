@@ -1,3 +1,4 @@
+<h3><a [routerLink]="['/posts/new']">Create new post</a></h3>
 <p>Posts:</p>
 @for (post of posts(); track post.id) {
   <h2><a [routerLink]="['/posts', post.id]">{{ post.title }}</a></h2>
