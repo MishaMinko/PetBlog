@@ -20,4 +20,8 @@ export class PostService {
     createPost(post: PostInput): Observable<Post> {
         return this.http.post<Post>(this.apiUrl, post);
     }
+
+    updatePost(id: number, post: PostInput): Observable<void> {
+        return this.http.put<void>(`${this.apiUrl}/${id}`, post);
+    }
 }
