@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Post } from '../models/post';
+import { Post, PostInput } from '../models/post';
 import { environment } from '../../environments/environment'
 
 @Injectable({providedIn: 'root'})
@@ -15,5 +15,9 @@ export class PostService {
 
     getById(id: number): Observable<Post> {
         return this.http.get<Post>(`${this.apiUrl}/${id}`);
+    }
+
+    createPost(post: PostInput): Observable<Post> {
+        return this.http.post<Post>(this.apiUrl, post);
     }
 }
