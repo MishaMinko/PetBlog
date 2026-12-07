@@ -1,6 +1,5 @@
-<h1>post-list works!</h1>
 <p>Posts:</p>
 @for (post of posts(); track post.id) {
-  <h2>{{ post.title }}</h2>
-  <p>{{ post.createdAt }}</p>
+  <h2><a [routerLink]="['/posts', post.id]">{{ post.title }}</a></h2>
+  <p>{{ post.createdAt | date:'dd.MM.yyyy HH:mm' }}</p>
 }
