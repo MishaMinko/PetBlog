@@ -1,8 +1,8 @@
-import { Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { PostService } from '../../services/post';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
+import { Post } from '../../models/post';
 
 @Component({
   imports: [RouterLink, DatePipe],
@@ -10,7 +10,30 @@ import { DatePipe } from '@angular/common';
   styleUrl: './post-list.css',
   templateUrl: './post-list.html',
 })
-export class PostList {
+export class PostList implements OnInit {
   private postService = inject(PostService);
-  posts = toSignal(this.postService.getAll(), { initialValue: [] });
+
+  posts = signal<Post[]>([]);
+  loading = signal(true);
+  error = signal(false);
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  load() {
+    this.loading.set(true);
+    this.error.set(false);
+
+    this.postService.getAll().subscribe({
+      next: data => {
+        this.posts.set(data);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set(true);
+        this.loading.set(false);
+      }
+    });
+  }
 }
