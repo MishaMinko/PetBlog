@@ -8,5 +8,6 @@ export const routes: Routes = [
     { path: 'posts', component: PostList },
     { path: 'posts/new', component: PostForm },
 
+    { path: 'posts/:id/edit', component: PostForm },
     { path: 'posts/:id', component: PostDetails },
 ];
