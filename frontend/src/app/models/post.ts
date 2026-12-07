@@ -5,3 +5,8 @@ export interface Post {
     createdAt: string;
     updatedAt: string | null;
 }
+
+export interface PostInput {
+    title: string;
+    content: string;
+}
