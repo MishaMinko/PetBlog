@@ -1,8 +1,12 @@
 <h3><a [routerLink]="['/posts']">To post list page</a></h3>
 @if (post(); as p) {
   <h1>{{ p.title }}</h1>
-  <p>{{ p.createdAt | date:'M/d/y, h:mm a z' }}</p>
+  <p>Created At {{ p.createdAt | date:'M/d/y, h:mm a z' }}</p>
+  @if (p.updatedAt !== undefined) {
+    <p>Updated At {{ p.updatedAt | date:'M/d/y h:mm a z' }}</p>
+  }
   <p>{{ p.content }}</p>
+  <p><a [routerLink]="['/posts', p.id, 'edit']">Edit Post</a></p>
 }
 @else {
     <h2>Post was not found!</h2>
