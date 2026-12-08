@@ -28,6 +28,7 @@ export class PostForm {
   constructor() {
     effect(() => {
       const id = this.id();
+      this.loadError = signal(false);
       if (id === undefined) return;
 
       this.postService.getById(Number(id)).subscribe({
