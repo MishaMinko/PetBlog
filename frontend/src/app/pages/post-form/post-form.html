@@ -3,6 +3,7 @@
 
 @if (loadError()) {
   <p>Could not load the post.</p>
+  <p><a routerLink="/posts">Back to posts</a></p>
 } @else {
   <form [formGroup]="form" (ngSubmit)="submit()">
     <div>
