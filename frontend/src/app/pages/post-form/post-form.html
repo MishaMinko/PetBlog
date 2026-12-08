@@ -27,5 +27,5 @@
   }
 
   <button [disabled]="form.invalid" type="submit">Save</button>
-  <a routerLink="/posts">Cancel</a>
+  <a [routerLink]="isEdit() ? ['/posts', this.id()] : '/posts'">Cancel</a>
 </form>
