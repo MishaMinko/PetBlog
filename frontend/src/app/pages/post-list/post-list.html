@@ -9,7 +9,7 @@
 } @else {
   @for (post of posts(); track post.id) {
     <h2><a [routerLink]="['/posts', post.id]">{{ post.title }}</a></h2>
-    <p>{{ post.createdAt | date:'dd.MM.yyyy HH:mm' }}</p>
+    <p>Created At {{ post.createdAt | date:'dd.MM.yyyy HH:mm' }}</p>
   } @empty {
     <p>There are no posts.</p>
   }
