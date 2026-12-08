@@ -3,29 +3,29 @@
 
 @if (loadError()) {
   <p>Could not load the post.</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div>
+      <label for="title">Title</label>
+      <input id="title" formControlName="title">
+      @if (form.controls.title.touched && form.controls.title.invalid) {
+        <p>Title is required, max length is 200 symbols.</p>
+      }
+    </div>
+
+    <div>
+      <label for="content">Content</label>
+      <textarea id="content" formControlName="content" rows="8"></textarea>
+      @if (form.controls.content.touched && form.controls.content.invalid) {
+        <p>Content can't be empty.</p>
+      }
+    </div>
+
+    @if (errorMessage(); as message) {
+      <p>{{ message }}</p>
+    }
+
+    <button [disabled]="form.invalid" type="submit">Save</button>
+    <a [routerLink]="isEdit() ? ['/posts', id()] : '/posts'">Cancel</a>
+  </form>
 }
-
-<form [hidden]="loadError()" [formGroup]="form" (ngSubmit)="submit()">
-  <div>
-    <label for="title">Title</label>
-    <input id="title" formControlName="title">
-    @if (form.controls.title.touched && form.controls.title.invalid) {
-      <p>Title is required, max length is 200 symbols.</p>
-    }
-  </div>
-
-  <div>
-    <label for="content">Content</label>
-    <textarea id="content" formControlName="content" rows="8"></textarea>
-    @if (form.controls.content.touched && form.controls.content.invalid) {
-      <p>Content can't be empty.</p>
-    }
-  </div>
-
-  @if (errorMessage(); as message) {
-    <p>{{ message }}</p>
-  }
-
-  <button [disabled]="form.invalid" type="submit">Save</button>
-  <a [routerLink]="isEdit() ? ['/posts', this.id()] : '/posts'">Cancel</a>
-</form>

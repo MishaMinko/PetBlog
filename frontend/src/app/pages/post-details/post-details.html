@@ -2,7 +2,7 @@
 @if (post(); as p) {
   <h1>{{ p.title }}</h1>
   <p>Created At {{ p.createdAt | date:'M/d/y, h:mm a z' }}</p>
-  @if (p.updatedAt !== undefined) {
+  @if (p.updatedAt) {
     <p>Updated At {{ p.updatedAt | date:'M/d/y h:mm a z' }}</p>
   }
   <p>{{ p.content }}</p>
