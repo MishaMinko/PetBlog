@@ -1,5 +1,10 @@
 <h3><a [routerLink]="['/posts']">To post list page</a></h3>
-<h1>New Post</h1>
+<h1>{{ isEdit() ? 'Edit Post' : 'New Post' }}</h1>
+
+@if (loadError()) {
+  <p>Could not load the post.</p>
+}
+
 <form [formGroup]="form" (ngSubmit)="submit()">
   <div>
     <label for="title">Title</label>
