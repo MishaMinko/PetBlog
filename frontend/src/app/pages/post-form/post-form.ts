@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { PostService } from '../../services/post';
@@ -28,23 +28,21 @@ export class PostForm {
   loadError = signal(false);
 
   constructor() {
-    effect(() => {
-      toObservable(this.id).pipe(
-        tap(() => this.loadError.set(false)),
-        filter(id => id !== undefined),
-        switchMap(id =>
-          this.postService.getById(Number(id)).pipe(
-            catchError(() => {
-              this.loadError.set(true);
-              return EMPTY;
-            })
-          )
+    toObservable(this.id).pipe(
+      tap(() => this.loadError.set(false)),
+      filter(id => id !== undefined),
+      switchMap(id =>
+        this.postService.getById(Number(id)).pipe(
+          catchError(() => {
+            this.loadError.set(true);
+            return EMPTY;
+          })
         )
-      ).subscribe(post => this.form.patchValue({
-        title: post.title,
-        content: post.content,
-      }));
-    });
+      )
+    ).subscribe(post => this.form.patchValue({
+      title: post.title,
+      content: post.content,
+    }));
   }
 
   submit() {
