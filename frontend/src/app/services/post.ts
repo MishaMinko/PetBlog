@@ -24,4 +24,8 @@ export class PostService {
     updatePost(id: number, post: PostInput): Observable<void> {
         return this.http.put<void>(`${this.apiUrl}/${id}`, post);
     }
+
+    deletePost(id: number): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    }
 }
