@@ -1,9 +1,9 @@
-import { Component, inject, input, numberAttribute } from '@angular/core';
+import { Component, inject, input, numberAttribute, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { catchError, of, switchMap } from 'rxjs';
 import { PostService } from '../../services/post';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 
 @Component({
   imports: [DatePipe, RouterLink],
@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 })
 export class PostDetails {
   private postService = inject(PostService);
+  private router = inject(Router);
 
   id = input.required({ transform: numberAttribute });
   
@@ -26,4 +27,22 @@ export class PostDetails {
     ),
     { initialValue: null }
   );
+
+  deleting = signal(false);
+  errorMessage = signal<string | null>(null);
+
+  onDelete() {
+    if (!confirm('Delete this post?')) return;
+
+    this.deleting.set(true);
+    this.errorMessage.set(null);
+
+    this.postService.deletePost(this.id()).subscribe({
+      next: () => this.router.navigate(['/posts']),
+      error: err => {
+        this.deleting.set(false);
+        this.errorMessage.set(`Could not delete the post. Error ${err}. Please try again.`);
+      }
+    });
+  }
 }
