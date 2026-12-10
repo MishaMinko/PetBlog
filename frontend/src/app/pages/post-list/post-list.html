@@ -7,9 +7,14 @@
   <p>Could not load posts. Is the server running?</p>
   <button type="button" (click)="load()">Try again</button>
 } @else {
+  @if (deleteError(); as message) {
+    <p>{{ message }}</p>
+  }
+
   @for (post of posts(); track post.id) {
     <h2><a [routerLink]="['/posts', post.id]">{{ post.title }}</a></h2>
     <p>Created At {{ post.createdAt | date:'short' }}</p>
+    <button type="button" (click)="onDelete(post)">Delete</button>
   } @empty {
     <p>There are no posts.</p>
   }
