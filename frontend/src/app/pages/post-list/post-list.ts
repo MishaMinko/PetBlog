@@ -36,4 +36,17 @@ export class PostList implements OnInit {
       }
     });
   }
+
+  deleteError = signal<string | null>(null);
+
+  onDelete(post: Post) {
+    if (!confirm(`Delete "${post.title}"?`)) return;
+
+    this.deleteError.set(null);
+
+    this.postService.deletePost(post.id).subscribe({
+      next: () => this.posts.update(list => list.filter(p => p.id !== post.id)),
+      error: err => this.deleteError.set(`Could not delete the post. Error ${err}. Please try again.`),
+    });
+  }
 }
