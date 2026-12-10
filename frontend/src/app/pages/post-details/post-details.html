@@ -7,6 +7,11 @@
   }
   <p>{{ p.content }}</p>
   <p><a [routerLink]="['/posts', p.id, 'edit']">Edit Post</a></p>
+  <button type="button" (click)="onDelete()" [disabled]="deleting()">Delete Post</button>
+
+  @if(errorMessage(); as msg) {
+    <p>{{ msg }}</p>
+  }
 }
 @else {
     <h2>Post was not found!</h2>
