@@ -1,9 +1,17 @@
 import { Component, inject, input, numberAttribute, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
-import { catchError, of, switchMap } from 'rxjs';
+import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { PostService } from '../../services/post';
 import { RouterLink, Router } from '@angular/router';
+import { Post } from '../../models/post';
+import { HttpErrorResponse } from '@angular/common/http';
+
+type PostState =
+  | { status: 'loading' }
+  | { status: 'notFound' }
+  | { status: 'error' }
+  | { status: 'success'; post: Post };
 
 @Component({
   imports: [DatePipe, RouterLink],
@@ -17,15 +25,19 @@ export class PostDetails {
 
   id = input.required({ transform: numberAttribute });
   
-  post = toSignal(
+  state = toSignal(
     toObservable(this.id).pipe(
-      switchMap(id => 
+      switchMap(id =>
         this.postService.getById(id).pipe(
-          catchError(() => of(null))
+          map((post): PostState => ({ status: 'success', post })),
+          catchError((err: HttpErrorResponse) =>
+            of<PostState>({ status: err.status === 404 ? 'notFound' : 'error' })
+          ),
+          startWith<PostState>({ status: 'loading' })
         )
       )
     ),
-    { initialValue: null }
+    { initialValue: { status: 'loading' } as PostState }
   );
 
   deleting = signal(false);

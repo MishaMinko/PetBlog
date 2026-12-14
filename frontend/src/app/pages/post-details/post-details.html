@@ -1,18 +1,25 @@
 <h3><a [routerLink]="['/posts']">To post list page</a></h3>
-@if (post(); as p) {
-  <h1>{{ p.title }}</h1>
-  <p>Created At {{ p.createdAt | date:'short' }}</p>
-  @if (p.updatedAt) {
-    <p>Updated At {{ p.updatedAt | date:'short' }}</p>
-  }
-  <p>{{ p.content }}</p>
-  <p><a [routerLink]="['/posts', p.id, 'edit']">Edit Post</a></p>
-  <button type="button" (click)="onDelete()" [disabled]="deleting()">Delete Post</button>
-
-  @if(errorMessage(); as msg) {
-    <p>{{ msg }}</p>
-  }
-}
-@else {
+@if (state(); as s) {
+  @if (s.status === 'loading') {
+    <p>Loading...</p>
+  } @else if (s.status === 'notFound') {
     <h2>Post was not found!</h2>
+    <a routerLink="/posts">Back to posts</a>
+  } @else if (s.status === 'error') {
+    <p>Could not load the post. Server error.</p>
+    <a routerLink="/posts">Back to posts</a>
+  } @else {
+    <h1>{{ s.post.title }}</h1>
+    <p>Created At {{ s.post.createdAt | date:'short' }}</p>
+    @if (s.post.updatedAt) {
+      <p>Updated At {{ s.post.updatedAt | date:'short' }}</p>
+    }
+    <p>{{ s.post.content }}</p>
+    <p><a [routerLink]="['/posts', s.post.id, 'edit']">Edit Post</a></p>
+    <button type="button" (click)="onDelete()" [disabled]="deleting()">Delete Post</button>
+
+    @if(errorMessage(); as msg) {
+      <p>{{ msg }}</p>
+    }
+  }
 }
