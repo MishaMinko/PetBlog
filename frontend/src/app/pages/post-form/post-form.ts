@@ -23,26 +23,35 @@ export class PostForm {
 
   errorMessage = signal<string | null>(null);
 
+  loading = signal(false);
+
   id = input<string>();
   isEdit = computed(() => this.id() !== undefined);
   loadError = signal(false);
 
   constructor() {
     toObservable(this.id).pipe(
-      tap(() => this.loadError.set(false)),
+      tap(id => { 
+        this.loadError.set(false);
+        this.loading.set(id !== undefined);
+      }),
       filter(id => id !== undefined),
       switchMap(id =>
         this.postService.getById(Number(id)).pipe(
           catchError(() => {
             this.loadError.set(true);
+            this.loading.set(false);
             return EMPTY;
           })
         )
       )
-    ).subscribe(post => this.form.patchValue({
-      title: post.title,
-      content: post.content,
-    }));
+    ).subscribe(post => { 
+        this.form.patchValue({
+          title: post.title,
+          content: post.content,
+        });
+        this.loading.set(false);
+      });
   }
 
   saving = signal(false);
