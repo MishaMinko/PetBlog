@@ -45,25 +45,37 @@ export class PostForm {
     }));
   }
 
+  saving = signal(false);
+
   submit() {
+    if (this.saving()) return;
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
 
+    this.saving.set(true);
     this.errorMessage.set(null);
+
     const data = this.form.getRawValue();
     const id = this.id();
 
     if (id === undefined) {
       this.postService.createPost(data).subscribe({
         next: post => this.router.navigate(['/posts', post.id]),
-        error: () => this.errorMessage.set('Could not save the post. Please try again.')
+        error: () => { 
+          this.saving.set(false);
+          this.errorMessage.set('Could not save the post. Please try again.');
+        }
       });
     } else {
       this.postService.updatePost(Number(id), data).subscribe({
         next: () => this.router.navigate(['/posts', id]),
-        error: () => this.errorMessage.set('Could not update the post. Please try again.')
+        error: () => {
+          this.saving.set(false);
+          this.errorMessage.set('Could not update the post. Please try again.')
+        }
       });
     }
   }
