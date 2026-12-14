@@ -3,6 +3,7 @@ import { PostService } from '../../services/post';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { Post } from '../../models/post';
+import { finalize } from 'rxjs';
 
 @Component({
   imports: [RouterLink, DatePipe],
@@ -38,13 +39,26 @@ export class PostList implements OnInit {
   }
 
   deleteError = signal<string | null>(null);
+  deletingIds = signal<Set<number>>(new Set());
+
+  isDeleting(id: number) {
+    return this.deletingIds().has(id);
+  }
 
   onDelete(post: Post) {
+    if (this.isDeleting(post.id)) return;
     if (!confirm(`Delete "${post.title}"?`)) return;
 
     this.deleteError.set(null);
+    this.deletingIds.update(ids => new Set(ids).add(post.id));
 
-    this.postService.deletePost(post.id).subscribe({
+    this.postService.deletePost(post.id).pipe(
+      finalize(() => this.deletingIds.update(ids => {
+        const next = new Set(ids);
+        next.delete(post.id);
+        return next;
+      }))
+    ).subscribe({
       next: () => this.posts.update(list => list.filter(p => p.id !== post.id)),
       error: err => this.deleteError.set(`Could not delete the post. Error ${err}. Please try again.`),
     });
